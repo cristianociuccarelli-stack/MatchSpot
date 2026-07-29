@@ -1,0 +1,79 @@
+# docker-compose.yml
+# Ambiente di sviluppo/demo locale con 3 servizi indipendenti, che rispecchia
+# l'architettura cloud-native che verra' poi replicata su Render:
+#   db       -> PostgreSQL con volume persistente
+#   backend  -> API Node.js/Express, si collega al db via DATABASE_URL
+#   frontend -> build statica React servita da nginx
+#
+# Ogni servizio ha un healthcheck: "backend" e "frontend" attendono che le
+# proprie dipendenze siano "healthy" prima di avviarsi, non solo "avviate".
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: matchspot_db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=matchspot
+      - POSTGRES_PASSWORD=matchspot
+      - POSTGRES_DB=matchspot
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matchspot -d matchspot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: matchspot_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://matchspot:matchspot@db:5432/matchspot
+      - PORT=4000
+      - JWT_SECRET=segreto_locale_di_sviluppo_cambialo_in_produzione
+      - CORS_ORIGIN=http://localhost:5173
+      - DEFAULT_ADMIN_EMAIL=admin
+      - DEFAULT_ADMIN_PASSWORD=Admin123!
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+      args:
+        - VITE_API_URL=http://localhost:4000/api
+    container_name: matchspot_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  dbdata:
+    # Volume nominato: i dati di PostgreSQL sopravvivono a "docker compose down"
+    # e vengono rimossi solo con "docker compose down -v"
