@@ -251,8 +251,6 @@ Passi per il deploy:
 
 **Link del deployment**: [https://matchspot-frontend.onrender.com](https://matchspot-frontend.onrender.com)
 
-> **Nota sul piano gratuito**: il database Postgres gratuito di Render scade automaticamente dopo 30 giorni. Se il backend risulta in errore con "Impossibile connettersi al database dopo diversi tentativi", controllare lo stato di `matchspot-db` nella dashboard Render: se è "Suspended", va ricreato e la nuova "Internal Database URL" va incollata nella variabile `DATABASE_URL` del backend.
-
 ---
 
 ## CI/CD (GitHub → Render)
