@@ -2,8 +2,6 @@
 
 Applicazione web full-stack **cloud-native** per la prenotazione di campi sportivi (calcio, tennis, padel, basket). Gli utenti sfogliano i campi disponibili, scelgono uno slot orario da una griglia di disponibilità in tempo reale e prenotano; i gestori confermano o rifiutano le richieste; un amministratore supervisiona l'intero sistema.
 
-> Progetto universitario — sviluppato come esercizio di architettura cloud-native a 3 livelli (frontend / backend / database separati), containerizzata con Docker e distribuita su Render.com.
-
 ---
 
 ## Indice
