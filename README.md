@@ -105,7 +105,7 @@ Lo schema SQL completo si trova in [`backend/schema.sql`](backend/schema.sql). I
 | Container   | Docker, docker-compose (3 servizi: db, backend, frontend)   |
 | Deployment  | Render.com (Static Site + Web Service + Managed PostgreSQL) |
 
-> **JWT (JSON Web Token)**: è lo standard per fare autenticazione stateless nelle REST API. Il token, firmato dal backend al login, contiene le informazioni sull'utente (id, ruolo, nome) e viene verificato ad ogni richiesta senza bisogno di consultare il database o mantenere sessioni in memoria.
+> **JWT (JSON Web Token)**: abbiamo utilizzato il JWT perché è lo standard per l'autenticazione stateless nelle API REST: invece di tenere in memoria sul server chi è collegato in quel momento, ogni richiesta porta con sé un token firmato che contiene già le informazioni dell'utente (id, ruolo, nome). Questo rende il backend più semplice da riavviare o scalare: non tenendo nessuna sessione salvata in memoria, un riavvio del server non disconnette gli utenti già collegati.
 
 ---
 
