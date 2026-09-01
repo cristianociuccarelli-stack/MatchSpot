@@ -1,13 +1,9 @@
-// routes/admin.js
-// Dashboard amministratore: statistiche globali e gestione ruoli utenti.
-
 const express = require('express');
 const pool = require('../db');
 const { autentica, richiedeRuolo } = require('../middleware/auth');
 
 const router = express.Router();
 
-// GET /api/admin/stats - statistiche globali del sistema
 router.get('/stats', autentica, richiedeRuolo('admin'), async (req, res) => {
   try {
     const [utenti, campi, prenotazioni, perSport, oggi] = await Promise.all([
@@ -17,7 +13,6 @@ router.get('/stats', autentica, richiedeRuolo('admin'), async (req, res) => {
       pool.query('SELECT sport, COUNT(*)::int AS totale FROM campi GROUP BY sport'),
       pool.query(`SELECT COUNT(*)::int AS totale FROM prenotazioni WHERE data = CURRENT_DATE`),
     ]);
-
     res.json({
       utenti_per_ruolo: utenti.rows,
       totale_campi: campi.rows[0].totale,
@@ -31,7 +26,6 @@ router.get('/stats', autentica, richiedeRuolo('admin'), async (req, res) => {
   }
 });
 
-// GET /api/admin/prenotazioni - tutte le prenotazioni del sistema (per la dashboard admin)
 router.get('/prenotazioni', autentica, richiedeRuolo('admin'), async (req, res) => {
   try {
     const risultato = await pool.query(
@@ -48,7 +42,6 @@ router.get('/prenotazioni', autentica, richiedeRuolo('admin'), async (req, res) 
   }
 });
 
-// GET /api/admin/utenti - elenco completo utenti
 router.get('/utenti', autentica, richiedeRuolo('admin'), async (req, res) => {
   try {
     const risultato = await pool.query(
@@ -61,13 +54,11 @@ router.get('/utenti', autentica, richiedeRuolo('admin'), async (req, res) => {
   }
 });
 
-// PUT /api/admin/utenti/:id/ruolo - cambia il ruolo di un utente
 router.put('/utenti/:id/ruolo', autentica, richiedeRuolo('admin'), async (req, res) => {
   const { ruolo } = req.body;
   if (!['utente', 'gestore', 'admin'].includes(ruolo)) {
     return res.status(400).json({ errore: 'Ruolo non valido' });
   }
-
   try {
     const risultato = await pool.query(
       'UPDATE utenti SET ruolo = $1 WHERE id = $2 RETURNING id, nome, email, ruolo',

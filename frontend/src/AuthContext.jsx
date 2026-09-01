@@ -1,7 +1,3 @@
-// AuthContext.jsx
-// Contesto React che tiene traccia dell'utente autenticato e lo rende
-// disponibile a tutte le pagine senza passarlo manualmente come prop.
-
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, setToken, getToken } from './api';
 

@@ -1,13 +1,9 @@
-// routes/notifiche.js
-// Notifiche in-app per confermare/rifiutare prenotazioni.
-
 const express = require('express');
 const pool = require('../db');
 const { autentica } = require('../middleware/auth');
 
 const router = express.Router();
 
-// GET /api/notifiche - elenco notifiche dell'utente autenticato (piu recenti prima)
 router.get('/', autentica, async (req, res) => {
   try {
     const risultato = await pool.query(
@@ -21,7 +17,6 @@ router.get('/', autentica, async (req, res) => {
   }
 });
 
-// PUT /api/notifiche/:id/letta - segna una notifica come letta
 router.put('/:id/letta', autentica, async (req, res) => {
   try {
     const risultato = await pool.query(

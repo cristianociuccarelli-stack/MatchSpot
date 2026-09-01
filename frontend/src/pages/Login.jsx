@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
 
@@ -10,6 +10,7 @@ export default function Login() {
   const [caricamento, setCaricamento] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -21,7 +22,7 @@ export default function Login() {
       if (dati.utente.must_change_password) {
         navigate('/cambia-password');
       } else {
-        navigate('/');
+        navigate(location.state?.tornaA || '/');
       }
     } catch (err) {
       setErrore(err.message);

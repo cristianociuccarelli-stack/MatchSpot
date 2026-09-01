@@ -1,14 +1,3 @@
-# render.yaml
-# Blueprint di deployment per Render.com.
-# Definisce l'architettura cloud-native a 3 livelli richiesta dal progetto:
-#   1. Database PostgreSQL gestito da Render (persistente, con backup)
-#   2. Backend come Web Service Node.js, collegato al DB tramite variabile
-#      d'ambiente iniettata automaticamente da Render (fromDatabase)
-#   3. Frontend come Static Site, che punta all'URL pubblico del backend
-#
-# Il push su GitHub triggera automaticamente un nuovo deploy (CI/CD nativo
-# di Render tramite il collegamento del repository, vedi README.md).
-
 databases:
   - name: matchspot-db
     databaseName: matchspot
@@ -17,7 +6,6 @@ databases:
     postgresMajorVersion: "16"
 
 services:
-  # --- Backend: Node.js Web Service ---
   - type: web
     name: matchspot-backend
     runtime: node
@@ -42,9 +30,8 @@ services:
       - key: PORT
         value: "4000"
 
-  # --- Frontend: Static Site (build React servita da Render come file statici) ---
-  # I siti statici non hanno un "instance type" (nessun server sempre acceso da
-  # dimensionare), quindi il campo "plan" non si applica e va omesso.
+  # I siti statici non hanno un "instance type" da dimensionare, quindi il
+  # campo "plan" non si applica e va omesso.
   - type: web
     name: matchspot-frontend
     runtime: static
@@ -55,7 +42,6 @@ services:
       - key: VITE_API_URL
         value: https://matchspot-backend.onrender.com/api
     routes:
-      # Necessario per React Router: ogni percorso non trovato ricade su index.html
       - type: rewrite
         source: /*
         destination: /index.html

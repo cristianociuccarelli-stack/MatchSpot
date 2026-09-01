@@ -1,8 +1,3 @@
-// api.js
-// Piccolo helper centralizzato per parlare con il backend REST.
-// Tiene il token JWT in localStorage e lo allega automaticamente
-// alle richieste che lo richiedono.
-
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
 function getToken() {
@@ -18,17 +13,13 @@ async function richiesta(metodo, percorso, corpo) {
   const headers = { 'Content-Type': 'application/json' };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-
   const risposta = await fetch(`${API_URL}${percorso}`, {
     method: metodo,
     headers,
     body: corpo ? JSON.stringify(corpo) : undefined,
   });
-
   const dati = await risposta.json().catch(() => ({}));
-  if (!risposta.ok) {
-    throw new Error(dati.errore || 'Errore di comunicazione con il server');
-  }
+  if (!risposta.ok) throw new Error(dati.errore || 'Errore di comunicazione con il server');
   return dati;
 }
 

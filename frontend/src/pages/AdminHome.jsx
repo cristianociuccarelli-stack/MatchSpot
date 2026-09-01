@@ -2,9 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 
-// Home dedicata all'admin: invece della griglia di campi (che vede l'utente
-// normale), mostra un riepilogo generale del sistema, le ultime prenotazioni
-// e gli utenti più recenti, con due scorciatoie verso la gestione.
 export default function AdminHome() {
   const [stats, setStats] = useState(null);
   const [ultimePrenotazioni, setUltimePrenotazioni] = useState([]);
@@ -13,11 +10,7 @@ export default function AdminHome() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    Promise.all([
-      api.get('/admin/stats'),
-      api.get('/admin/prenotazioni'),
-      api.get('/admin/utenti'),
-    ])
+    Promise.all([api.get('/admin/stats'), api.get('/admin/prenotazioni'), api.get('/admin/utenti')])
       .then(([s, p, u]) => {
         setStats(s);
         setUltimePrenotazioni(p.prenotazioni.slice(0, 5));
@@ -35,24 +28,11 @@ export default function AdminHome() {
   return (
     <div className="contenuto">
       <h1>Panoramica</h1>
-
       <div className="stat-grid">
-        <div className="card">
-          <div className="stat-numero">{totaleUtenti}</div>
-          <div className="stat-etichetta">Utenti registrati</div>
-        </div>
-        <div className="card">
-          <div className="stat-numero">{stats.totale_campi}</div>
-          <div className="stat-etichetta">Campi attivi</div>
-        </div>
-        <div className="card">
-          <div className="stat-numero">{stats.prenotazioni_oggi}</div>
-          <div className="stat-etichetta">Prenotazioni oggi</div>
-        </div>
-        <div className="card">
-          <div className="stat-numero">{prenotazioniInAttesa}</div>
-          <div className="stat-etichetta">In attesa</div>
-        </div>
+        <div className="card"><div className="stat-numero">{totaleUtenti}</div><div className="stat-etichetta">Utenti registrati</div></div>
+        <div className="card"><div className="stat-numero">{stats.totale_campi}</div><div className="stat-etichetta">Campi attivi</div></div>
+        <div className="card"><div className="stat-numero">{stats.prenotazioni_oggi}</div><div className="stat-etichetta">Prenotazioni oggi</div></div>
+        <div className="card"><div className="stat-numero">{prenotazioniInAttesa}</div><div className="stat-etichetta">In attesa</div></div>
       </div>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
@@ -87,7 +67,7 @@ export default function AdminHome() {
             <tbody>
               {utentiRecenti.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.nome}</td>
+                  <td>{u.nome} {u.cognome}</td>
                   <td>{u.email}</td>
                   <td>{u.ruolo}</td>
                 </tr>

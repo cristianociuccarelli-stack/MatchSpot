@@ -1,8 +1,7 @@
 // Sidebar.jsx
 // Navigazione principale: sidebar fissa su desktop, tab bar in basso su mobile.
-// Le voci mostrate cambiano in base al ruolo dell'utente autenticato.
-// Per l'admin la prima voce porta alla Home Admin (statistiche globali)
-// invece che alla griglia dei campi, coerentemente col mockup di riferimento.
+// Funziona sia per un visitatore non autenticato (solo "Campi", + Accedi/Registrati)
+// sia per un utente loggato (menu completo in base al ruolo).
 
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
@@ -13,10 +12,12 @@ function vociMenu(ruolo) {
       ? { percorso: '/admin', etichetta: 'Home', icona: 'ti ti-home', end: true }
       : { percorso: '/', etichetta: 'Campi', icona: 'ti ti-home', end: true },
   ];
-  if (ruolo !== 'admin') {
+  if (ruolo && ruolo !== 'admin') {
     base.push({ percorso: '/prenotazioni', etichetta: 'Prenotazioni', icona: 'ti ti-calendar-event', end: true });
   }
-  base.push({ percorso: '/notifiche', etichetta: 'Notifiche', icona: 'ti ti-bell', end: true });
+  if (ruolo) {
+    base.push({ percorso: '/notifiche', etichetta: 'Notifiche', icona: 'ti ti-bell', end: true });
+  }
   if (ruolo === 'gestore' || ruolo === 'admin') {
     base.push({ percorso: '/gestore', etichetta: 'Gestore', icona: 'ti ti-building-stadium', end: true });
   }
@@ -47,12 +48,25 @@ export function Sidebar() {
         </NavLink>
       ))}
       <div className="spacer" />
-      <button className="link" onClick={() => navigate('/profilo')}>
-        <i className="ti ti-user-circle" /> {utente?.nome} {utente?.cognome}
-      </button>
-      <button className="link" onClick={handleLogout}>
-        <i className="ti ti-logout" /> Esci
-      </button>
+      {utente ? (
+        <>
+          <button className="link" onClick={() => navigate('/profilo')}>
+            <i className="ti ti-user-circle" /> {utente.nome} {utente.cognome}
+          </button>
+          <button className="link" onClick={handleLogout}>
+            <i className="ti ti-logout" /> Esci
+          </button>
+        </>
+      ) : (
+        <>
+          <button className="link" onClick={() => navigate('/registrati')}>
+            <i className="ti ti-user-plus" /> Registrati
+          </button>
+          <button className="link" onClick={() => navigate('/login')}>
+            <i className="ti ti-login" /> Accedi
+          </button>
+        </>
+      )}
     </nav>
   );
 }
@@ -60,6 +74,7 @@ export function Sidebar() {
 export function TabBar() {
   const { utente } = useAuth();
   const voci = vociMenu(utente?.ruolo);
+  const navigate = useNavigate();
 
   return (
     <div className="tabbar">
@@ -69,10 +84,17 @@ export function TabBar() {
           {v.etichetta}
         </NavLink>
       ))}
-      <NavLink to="/profilo" className={({ isActive }) => (isActive ? 'attivo' : '')} end>
-        <i className="ti ti-user-circle" />
-        Profilo
-      </NavLink>
+      {utente ? (
+        <NavLink to="/profilo" className={({ isActive }) => (isActive ? 'attivo' : '')} end>
+          <i className="ti ti-user-circle" />
+          Profilo
+        </NavLink>
+      ) : (
+        <button className="link" style={{ flexDirection: 'column', alignItems: 'center', gap: 2, fontSize: 11, color: 'var(--colore-testo-secondario)', width: 'auto' }} onClick={() => navigate('/login')}>
+          <i className="ti ti-login" />
+          Accedi
+        </button>
+      )}
     </div>
   );
 }

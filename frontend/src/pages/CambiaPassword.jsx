@@ -6,6 +6,9 @@ import { useAuth } from '../AuthContext';
 // Pagina di cambio password, usata sia volontariamente sia in modo
 // obbligato quando l'utente (tipicamente l'admin di default) ha ancora
 // il flag must_change_password a TRUE.
+// Usa lo stesso layout centrato ("form-auth") di Login/Registrati, invece
+// di essere dentro il contenuto normale della pagina: essendo spesso il
+// primissimo passo dopo il login, deve avere lo stesso peso visivo.
 export default function CambiaPassword() {
   const { utente, setUtente } = useAuth();
   const obbligatorio = utente?.must_change_password;
@@ -38,14 +41,17 @@ export default function CambiaPassword() {
 
   return (
     <div className="form-auth">
-      <div className="card" style={{ maxWidth: 420, width: '100%' }}>
+      <div className="card" style={{ width: 380 }}>
         <div className="icona-app"><i className="ti ti-lock" /></div>
-        <h2 style={{ color: 'var(--colore-testo)', margin: '0 0 6px' }}>{obbligatorio ? 'Cambio password obbligatorio' : 'Cambia password'}</h2>
-        {obbligatorio && (
-          <p style={{ color: 'var(--colore-testo-secondario)', fontSize: 14 }}>
-            Per motivi di sicurezza devi impostare una nuova password prima di poter continuare a usare MatchSpot.
-          </p>
-        )}
+        <h1 style={{ color: 'var(--colore-testo)', fontSize: 26, fontWeight: 600, margin: '0 0 6px' }}>
+          {obbligatorio ? 'Cambio password obbligatorio' : 'Cambia password'}
+        </h1>
+        <p style={{ color: 'var(--colore-testo-secondario)', fontSize: 14, margin: '0 0 28px' }}>
+          {obbligatorio
+            ? 'Per motivi di sicurezza devi impostare una nuova password prima di poter continuare a usare MatchSpot.'
+            : 'Scegli una nuova password sicura.'}
+        </p>
+
         <form className="form" onSubmit={handleSubmit}>
           {!obbligatorio && (
             <input type="password" placeholder="Password attuale" value={vecchiaPassword} onChange={(e) => setVecchiaPassword(e.target.value)} required />

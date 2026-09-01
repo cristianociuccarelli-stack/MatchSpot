@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../AuthContext';
 
 function oggiISO() {
   return new Date().toISOString().slice(0, 10);
@@ -8,6 +9,8 @@ function oggiISO() {
 
 export default function CampoDettaglio() {
   const { id } = useParams();
+  const { utente } = useAuth();
+  const navigate = useNavigate();
   const [campo, setCampo] = useState(null);
   const [data, setData] = useState(oggiISO());
   const [slot, setSlot] = useState([]);
@@ -35,8 +38,6 @@ export default function CampoDettaglio() {
     }
   }
 
-  // Cliccare su uno slot libero lo seleziona soltanto (evidenziandolo);
-  // la richiesta di prenotazione parte solo premendo "Invia richiesta".
   function selezionaSlot(orario) {
     setErrore('');
     setMessaggio('');
@@ -45,6 +46,15 @@ export default function CampoDettaglio() {
 
   async function inviaRichiesta() {
     if (!slotSelezionato) return;
+
+    // Chi sfoglia il sito senza account puo' arrivare fin qui: solo al
+    // momento di prenotare davvero gli chiediamo di accedere, portandolo
+    // poi dritto qui una volta autenticato (grazie allo stato "tornaA").
+    if (!utente) {
+      navigate('/login', { state: { tornaA: `/campi/${id}` } });
+      return;
+    }
+
     setErrore('');
     setMessaggio('');
     setInvio(true);
@@ -79,6 +89,12 @@ export default function CampoDettaglio() {
           <input type="date" value={data} min={oggiISO()} onChange={(e) => setData(e.target.value)} style={{ maxWidth: 200 }} />
         </div>
 
+        {!utente && (
+          <div style={{ marginTop: 12, fontSize: 13, color: 'var(--colore-testo-secondario)' }}>
+            <i className="ti ti-info-circle" /> Puoi sfogliare gli orari liberamente. Per prenotare ti chiederemo di accedere.
+          </div>
+        )}
+
         {errore && <div className="errore-form" style={{ marginTop: 12 }}>{errore}</div>}
         {messaggio && <div style={{ color: 'var(--colore-successo)', marginTop: 12, fontSize: 14 }}>{messaggio}</div>}
 
@@ -103,13 +119,13 @@ export default function CampoDettaglio() {
         </div>
 
         {slotSelezionato && (
-          <div className="card" style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--colore-bianco-alto, var(--colore-sfondo))' }}>
+          <div className="card" style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--colore-bianco-alto)' }}>
             <div>
               <p style={{ margin: 0, fontSize: 12, color: 'var(--colore-testo-secondario)' }}>Slot selezionato</p>
               <p style={{ margin: 0, fontWeight: 700 }}>{data} &middot; {slotSelezionato}</p>
             </div>
             <button className="pulsante" onClick={inviaRichiesta} disabled={invio}>
-              {invio ? 'Invio in corso...' : 'Invia richiesta'}
+              {invio ? 'Invio in corso...' : utente ? 'Invia richiesta' : 'Accedi per prenotare'}
             </button>
           </div>
         )}

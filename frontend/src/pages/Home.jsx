@@ -11,22 +11,8 @@ const SPORT = [
   { valore: 'basket', etichetta: 'Basket', icona: 'ti ti-ball-basketball' },
 ];
 
-// Colore "pieno" per sport (per il chip attivo) e versione chiara dello
-// stesso colore per lo sfondo della pagina quando quel filtro è selezionato.
-// Valori allineati a quelli usati dal backend per i badge dei campi.
-const COLORE_SPORT = {
-  calcio: '#2D6A4F',
-  tennis: '#8B5E3C',
-  padel: '#1E3A5F',
-  basket: '#E85D04',
-};
-
-const SFONDO_CHIARO_SPORT = {
-  calcio: '#E8F1EC',
-  tennis: '#F1E9E0',
-  padel: '#E4EAF3',
-  basket: '#FDECDD',
-};
+const COLORE_SPORT = { calcio: '#2D6A4F', tennis: '#8B5E3C', padel: '#1E3A5F', basket: '#E85D04' };
+const SFONDO_CHIARO_SPORT = { calcio: '#E8F1EC', tennis: '#F1E9E0', padel: '#E4EAF3', basket: '#FDECDD' };
 
 export default function Home() {
   const [campi, setCampi] = useState([]);
@@ -51,9 +37,6 @@ export default function Home() {
     carica();
   }, [sportSelezionato]);
 
-  // Cambia lo sfondo della pagina in base allo sport selezionato, e lo
-  // ripristina al valore di default quando si torna su "Tutti" o si esce
-  // da questa pagina.
   useEffect(() => {
     document.body.style.backgroundColor = sportSelezionato ? SFONDO_CHIARO_SPORT[sportSelezionato] : '';
     return () => { document.body.style.backgroundColor = ''; };

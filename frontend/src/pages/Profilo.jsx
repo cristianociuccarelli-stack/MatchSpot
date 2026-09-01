@@ -15,7 +15,6 @@ export default function Profilo() {
   if (!utente) return null;
 
   const iniziali = `${utente.nome?.[0] || ''}${utente.cognome?.[0] || ''}`.toUpperCase();
-
   const totale = prenotazioni.length;
   const confermate = prenotazioni.filter((p) => p.stato === 'confermata').length;
   const inAttesa = prenotazioni.filter((p) => p.stato === 'in_attesa').length;
@@ -28,12 +27,8 @@ export default function Profilo() {
   return (
     <div className="contenuto">
       <h1>Profilo</h1>
-
       <div className="card" style={{ background: 'var(--colore-primario)', color: 'white', display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-        <div style={{
-          width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.2)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700,
-        }}>
+        <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700 }}>
           {iniziali}
         </div>
         <div>
@@ -46,18 +41,9 @@ export default function Profilo() {
 
       {utente.ruolo !== 'admin' && (
         <div className="stat-grid">
-          <div className="card">
-            <div className="stat-numero">{totale}</div>
-            <div className="stat-etichetta">Prenotazioni totali</div>
-          </div>
-          <div className="card">
-            <div className="stat-numero">{confermate}</div>
-            <div className="stat-etichetta">Confermate</div>
-          </div>
-          <div className="card">
-            <div className="stat-numero">{inAttesa}</div>
-            <div className="stat-etichetta">In attesa</div>
-          </div>
+          <div className="card"><div className="stat-numero">{totale}</div><div className="stat-etichetta">Prenotazioni totali</div></div>
+          <div className="card"><div className="stat-numero">{confermate}</div><div className="stat-etichetta">Confermate</div></div>
+          <div className="card"><div className="stat-numero">{inAttesa}</div><div className="stat-etichetta">In attesa</div></div>
         </div>
       )}
 

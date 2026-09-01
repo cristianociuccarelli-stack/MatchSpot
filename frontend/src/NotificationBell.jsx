@@ -1,13 +1,13 @@
-// NotificationBell.jsx
-// Campanellina delle notifiche mostrata in alto: al click apre un piccolo
-// pannello a comparsa con le notifiche più recenti, dove si possono anche
-// segnare come lette senza dover cambiare pagina.
-
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from './api';
+import { useAuth } from './AuthContext';
 
+// Campanellina notifiche: visibile solo se l'utente e' autenticato
+// (le notifiche sono legate a un account). Al click apre un pannello con
+// le ultime notifiche, dove si possono segnare come lette senza cambiare pagina.
 export function NotificationBell() {
+  const { utente } = useAuth();
   const [notifiche, setNotifiche] = useState([]);
   const [aperto, setAperto] = useState(false);
   const riferimento = useRef(null);
@@ -18,13 +18,12 @@ export function NotificationBell() {
       const dati = await api.get('/notifiche');
       setNotifiche(dati.notifiche);
     } catch {
-      // silenzioso: la campanella non deve bloccare il resto della pagina
+      // silenzioso
     }
   }
 
-  useEffect(() => { carica(); }, []);
+  useEffect(() => { if (utente) carica(); }, [utente]);
 
-  // Chiude il pannello se si clicca fuori
   useEffect(() => {
     function handleClickFuori(e) {
       if (riferimento.current && !riferimento.current.contains(e.target)) setAperto(false);
@@ -39,9 +38,11 @@ export function NotificationBell() {
       await api.put(`/notifiche/${id}/letta`, {});
       carica();
     } catch {
-      // ignora errori qui, l'utente puo' riprovare dalla pagina Notifiche
+      // ignora
     }
   }
+
+  if (!utente) return null;
 
   const nonLette = notifiche.filter((n) => !n.letta);
   const recenti = notifiche.slice(0, 5);
@@ -85,7 +86,6 @@ export function NotificationBell() {
               Vedi tutte
             </button>
           </div>
-
           {recenti.length === 0 ? (
             <p style={{ fontSize: 13, color: 'var(--colore-testo-secondario)', padding: '0 8px 8px' }}>Nessuna notifica.</p>
           ) : (

@@ -2,9 +2,6 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 
-// Dashboard Admin divisa in due tab: "Prenotazioni" (tutte le prenotazioni
-// del sistema) e "Utenti" (gestione ruoli). Il tab iniziale puo' essere
-// passato via query string (?tab=utenti), usato dalla scorciatoia in AdminHome.
 export default function AdminDashboard() {
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState(searchParams.get('tab') === 'utenti' ? 'utenti' : 'prenotazioni');
@@ -16,10 +13,7 @@ export default function AdminDashboard() {
 
   async function carica() {
     try {
-      const [p, u] = await Promise.all([
-        api.get('/admin/prenotazioni'),
-        api.get('/admin/utenti'),
-      ]);
+      const [p, u] = await Promise.all([api.get('/admin/prenotazioni'), api.get('/admin/utenti')]);
       setPrenotazioni(p.prenotazioni);
       setUtenti(u.utenti);
     } catch (err) {
@@ -47,16 +41,10 @@ export default function AdminDashboard() {
   return (
     <div className="contenuto">
       <h1>Dashboard Admin</h1>
-
       <div className="filtri-sport">
-        <button className={`filtro-sport ${tab === 'prenotazioni' ? 'attivo' : ''}`} onClick={() => setTab('prenotazioni')}>
-          Prenotazioni ({prenotazioni.length})
-        </button>
-        <button className={`filtro-sport ${tab === 'utenti' ? 'attivo' : ''}`} onClick={() => setTab('utenti')}>
-          Utenti ({utenti.length})
-        </button>
+        <button className={`filtro-sport ${tab === 'prenotazioni' ? 'attivo' : ''}`} onClick={() => setTab('prenotazioni')}>Prenotazioni ({prenotazioni.length})</button>
+        <button className={`filtro-sport ${tab === 'utenti' ? 'attivo' : ''}`} onClick={() => setTab('utenti')}>Utenti ({utenti.length})</button>
       </div>
-
       {errore && <div className="errore-form">{errore}</div>}
       {messaggio && <div style={{ color: 'var(--colore-successo)' }}>{messaggio}</div>}
 

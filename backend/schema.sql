@@ -1,9 +1,3 @@
--- schema.sql
--- Schema del database di MatchSpot.
--- Viene eseguito automaticamente all'avvio del backend (vedi index.js -> initDb())
--- cosi' che il container "db" possa partire completamente vuoto: e' il backend
--- a creare le tabelle se non esistono ancora (idempotente grazie a IF NOT EXISTS).
-
 CREATE TABLE IF NOT EXISTS utenti (
   id                    SERIAL PRIMARY KEY,
   nome                  VARCHAR(100) NOT NULL,
@@ -17,8 +11,6 @@ CREATE TABLE IF NOT EXISTS utenti (
   creato_il             TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
--- Aggiunge le colonne anche a database creati con una versione precedente
--- dello schema, senza dover ricreare le tabelle da zero.
 ALTER TABLE utenti ADD COLUMN IF NOT EXISTS cognome VARCHAR(100) NOT NULL DEFAULT '';
 ALTER TABLE utenti ADD COLUMN IF NOT EXISTS telefono VARCHAR(30);
 
@@ -44,7 +36,6 @@ CREATE TABLE IF NOT EXISTS prenotazioni (
   stato         VARCHAR(20) NOT NULL DEFAULT 'in_attesa'
                 CHECK (stato IN ('in_attesa', 'confermata', 'rifiutata', 'annullata')),
   creato_il     TIMESTAMP NOT NULL DEFAULT NOW(),
-  -- Evita due prenotazioni attive sullo stesso campo/data/ora di inizio
   UNIQUE (campo_id, data, ora_inizio)
 );
 

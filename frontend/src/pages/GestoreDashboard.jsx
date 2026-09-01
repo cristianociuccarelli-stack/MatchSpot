@@ -1,20 +1,15 @@
-import { useEffect, useState } from 'react';
-import { api } from '../api';
+import { useState, useEffect } from 'react';
 
 const SPORT_DISPONIBILI = ['calcio', 'tennis', 'padel', 'basket'];
-
-// Etichette leggibili (iniziale maiuscola) mostrate nel menu a tendina;
-// il valore inviato al backend resta minuscolo, come richiesto dallo schema.
 const ETICHETTA_SPORT = { calcio: 'Calcio', tennis: 'Tennis', padel: 'Padel', basket: 'Basket' };
-
-// Tipi di superficie ammessi per ciascuno sport, coerenti col mockup di
-// riferimento (es. Padel Indoor/Outdoor, Tennis Terra battuta/Cemento/Erba sintetica).
 const SUPERFICI_PER_SPORT = {
   calcio: ['Erba naturale', 'Erba sintetica'],
   tennis: ['Terra battuta', 'Cemento', 'Erba sintetica'],
   padel: ['Indoor', 'Outdoor'],
   basket: ['Parquet', 'Cemento', 'Sintetico'],
 };
+
+import { api } from '../api';
 
 export default function GestoreDashboard() {
   const [campi, setCampi] = useState([]);

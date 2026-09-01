@@ -1,6 +1,11 @@
 // App.jsx
-// Definisce il routing dell'applicazione e la protezione delle rotte
-// in base allo stato di autenticazione e al ruolo dell'utente.
+// Routing dell'applicazione.
+//
+// Filosofia di accesso: la Home (elenco campi) e il dettaglio di un campo
+// sono PUBBLICI, consultabili anche senza account, come su una vera
+// piattaforma di prenotazione (si guarda prima, ci si registra solo quando
+// si vuole davvero prenotare). Le altre sezioni (prenotazioni personali,
+// notifiche, profilo, dashboard gestore/admin) restano protette da login.
 
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
@@ -18,15 +23,26 @@ import GestoreDashboard from './pages/GestoreDashboard';
 import AdminHome from './pages/AdminHome';
 import AdminDashboard from './pages/AdminDashboard';
 
-// Layout con sidebar (desktop) + tab bar (mobile), usato per tutte le
-// pagine protette da autenticazione.
+// Layout pubblico: mostra sempre sidebar/tab bar + contenuto, senza
+// richiedere il login. Usato per le pagine consultabili da chiunque.
+function LayoutPubblico({ children }) {
+  return (
+    <div className="app-layout">
+      <Sidebar />
+      {children}
+      <TabBar />
+    </div>
+  );
+}
+
+// Layout protetto: richiede un utente autenticato, altrimenti reindirizza
+// al login (ricordando la pagina di destinazione). Gestisce anche il
+// redirect forzato al cambio password quando must_change_password e' true.
 function LayoutProtetto({ children }) {
   const { utente, caricamento } = useAuth();
-
   if (caricamento) return <div className="contenuto">Caricamento...</div>;
   if (!utente) return <Navigate to="/login" replace />;
   if (utente.must_change_password) return <Navigate to="/cambia-password" replace />;
-
   return (
     <div className="app-layout">
       <Sidebar />
@@ -61,10 +77,14 @@ export default function App() {
       <Route path="/login" element={utente ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/registrati" element={utente ? <Navigate to="/" replace /> : <Registrati />} />
 
-      <Route path="/cambia-password" element={utente ? <div className="app-layout"><CambiaPassword /></div> : <Navigate to="/login" replace />} />
+      {/* Cambio password: pagina a se stante, niente sidebar (come login/registrati) */}
+      <Route path="/cambia-password" element={utente ? <CambiaPassword /> : <Navigate to="/login" replace />} />
 
-      <Route path="/" element={<LayoutProtetto><RadiceSmart /></LayoutProtetto>} />
-      <Route path="/campi/:id" element={<LayoutProtetto><CampoDettaglio /></LayoutProtetto>} />
+      {/* Pubbliche: consultabili senza account */}
+      <Route path="/" element={<LayoutPubblico><RadiceSmart /></LayoutPubblico>} />
+      <Route path="/campi/:id" element={<LayoutPubblico><CampoDettaglio /></LayoutPubblico>} />
+
+      {/* Protette: richiedono login */}
       <Route
         path="/prenotazioni"
         element={
