@@ -255,16 +255,9 @@ Passi per il deploy:
 
 ## CI/CD (GitHub → Render)
 
-Render offre CI/CD nativo basato su GitHub:
+Render è collegato direttamente al nostro repository GitHub, quindi ogni volta che facciamo un git push sul branch principale, si avvia da solo un nuovo deploy, senza che dobbiamo fare niente manualmente su Render.
 
-1. Il Blueprint (`render.yaml`) viene collegato al branch `main` del repository GitHub durante la creazione dei servizi.
-2. Ad ogni `git push` su `main`, Render riceve un webhook da GitHub e avvia automaticamente:
-   - `npm install` (build command del backend)
-   - `npm install && npm run build` (build command del frontend)
-3. Se la build ha successo e l'health check (`/api/health` per il backend) risponde correttamente, Render sostituisce la versione precedente con zero downtime (rolling deploy).
-4. Se la build fallisce o l'health check non risponde entro il tempo massimo previsto, il deploy precedente resta attivo: questo evita di mettere online una versione rotta.
-
-Per abilitare/disabilitare il deploy automatico: dashboard di Render → servizio → **Settings > Auto-Deploy**.
+In pratica succede questo: Render scarica il codice aggiornato, lo ricostruisce (installa le dipendenze e fa la build del frontend), e controlla che tutto funzioni tramite l'endpoint di health check (/api/health). Se va tutto bene, sostituisce la versione online con quella nuova senza che il sito vada mai offline nel frattempo. Se invece qualcosa va storto nella build, la vecchia versione resta attiva — così non rischiamo mai di pubblicare una versione sbagliata.
 
 ---
 
